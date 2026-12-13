@@ -1,0 +1,24 @@
+- terminal based
+- no persistence/user profiles 
+- give a list of ingredients 
+- get a baseline performance metric 
+- jupyter notebook w/h graphs
+- output 
+	- meal name 
+	- ingredients 
+	- time
+	- macros
+	- ask for which option
+	- provide requested recipe 
+
+
+Major Aspects:
+- Data cleaning - SG
+- GA algorithm - CD
+- Machine learning training - ridge regression(maybe change) - EF
+- Tests
+- Main
+- 10 min presentation and demonstration
+
+Stretch:
+- 3 meal daily plan 
