@@ -7,11 +7,13 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_squared_error, mean_absolute_error
 
-FEATURES= ["calories", "protien", "carbs", "fat", "time"]
+FEATURES = ["calories", "protein", "fat", "sodium", "carbs_estimate", "time_min_est", "n_ingredients"]
 TARGET= "rating"
 
 def train_model(df):
-    X= df[FEATURES]
+
+    df= df[df["is_rated"]]
+    X= df[FEATURES].fillna(df[FEATURES].median())
     y= df[TARGET]
 
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=0)
@@ -28,7 +30,7 @@ def train_model(df):
     mae = mean_absolute_error (y_test,prediction)
 
     average = y_train.mean()
-    baseline_guess = [average]+len(y_test)
+    baseline_guess = [average]*len(y_test)
     baseline_rmse= mean_squared_error(y_test,baseline_guess)**0.5 
     baseline_mae= mean_absolute_error(y_test,baseline_guess)
 
@@ -40,7 +42,8 @@ def train_model(df):
 
 def add_pref(df, model, scaler): 
     out= df.copy()
-    predicted= model.predict (scaler. transform (out[FEATURES]))
+    X=out[FEATURES].fillna(out[FEATURES].median())
+    predicted= model.predict (scaler.transform (X))
     predicted = predicted.clip(1,5)
     out["pref"]= (predicted -1)/4
     return out 
