@@ -105,7 +105,7 @@ def run_ga(csv_path, user_ingredients, macro_targets=None, seed=42):
             if rng.random() < CROSSOVER_PROB:
                 c1, c2 = set_crossover(parents[i], parents[i+1], rng)
             else:
-                c1, c2 = parents[i], parents[i+ 1]
+                ci, c2 = parents[i], parents[i+ 1]
             offspring.extend([mutate(c1, n, rng), mutate(c2, n, rng)])
         population = np.array(offspring[:POP_SIZE])
 
