@@ -72,7 +72,7 @@ def mutate(x, n_recipies, range):
     return x
 
 def run_ga(csv_path, user_ingredients, macro_targets=None, seed=42):
-    range = np.random.default_rng(seed)
+    rng = np.random.default_rng(seed)
     targets_dict = macro_targets or DEFAULT_MACRO_TARGETS
     targets = np.array([float(targets_dict[c]) for c in MACRO_COLS])
 
@@ -88,7 +88,7 @@ def run_ga(csv_path, user_ingredients, macro_targets=None, seed=42):
     ratings = recipes[RATING_COL].to_numpy(dtype=float)
     missing_frac = recipes["_missing_frac"].to_numpy(dtype=float)
 
-    population = np.array([range.choice(n, MEALS, replace=False) for _ in range(POP_SIZE)])
+    population = np.array([rng.choice(n, MEALS, replace=False) for _ in range(POP_SIZE)])
 
     best_history, mean_history = [], []
     for _ in range(GENERATIONS): 
@@ -97,16 +97,16 @@ def run_ga(csv_path, user_ingredients, macro_targets=None, seed=42):
         mean_history.append(np.mean(fitness))
 
         elites = population[np.argsort(fitness)[-ELITE:]]
-        parents = tournament_selection(population, fitness, range)
-        range.shuffle(parents)
+        parents = tournament_selection(population, fitness, rng)
+        rng.shuffle(parents)
 
         offspring = list(elites)
         for i in range(0, POP_SIZE - 1, 2):
-            if range.random() < CROSSOVER_PROB:
-                c1, c2 = set_crossover(parents[i], parents[i+1], range)
+            if rng.random() < CROSSOVER_PROB:
+                c1, c2 = set_crossover(parents[i], parents[i+1], rng)
             else:
                 ci, c2 = parents[i], parents[i+ 1]
-            offspring.extend([mutate(c1, n, range), mutate(c2, n, range)])
+            offspring.extend([mutate(c1, n, rng), mutate(c2, n, rng)])
         population = np.array(offspring[:POP_SIZE])
 
     fitness = fitness_function(population, macros, ratings, missing_frac, targets)
