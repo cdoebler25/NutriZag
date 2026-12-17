@@ -51,24 +51,24 @@ def fitness_function(population, macros, ratings, missing_frac, targets):
     return W_MACRO * macro_score + W_RATING * rating_score + W_PANTRY * pantry_score
 
 
-def tournament_selection(pop, fitness, range, k=TOURNAMENT_K):
+def tournament_selection(pop, fitness, rng, k=TOURNAMENT_K):
     selected = []
     for _ in range(len(pop)):
-        idx = range.choice(len(pop), k, replace=False)
+        idx = rng.choice(len(pop), k, replace=False)
         selected.append(pop[idx[np.argmax(fitness[idx])]])
     return np.array(selected)
 
-def set_crossover(p1, p2, range): 
+def set_crossover(p1, p2, rng): 
     pool = np.union1d(p1,p2)
-    return range.choice(pool, MEALS, replace=False), range.choice(pool, MEALS, replace=False)
+    return rng.choice(pool, MEALS, replace=False), rng.choice(pool, MEALS, replace=False)
 
-def mutate(x, n_recipies, range): 
+def mutate(x, n_recipies, rng): 
     x= x.copy()
     for i in range(MEALS):
-        if range.random() < MUTATION_PROB:
+        if rng.random() < MUTATION_PROB:
             options = np.setdiff1d(np.arange(n_recipies), x)
             if len(options):
-                x[i] = range.choice(options)
+                x[i] = rng.choice(options)
     return x
 
 def run_ga(csv_path, user_ingredients, macro_targets=None, seed=42):
