@@ -8,7 +8,7 @@ warnings.filterwarnings("ignore", category=RuntimeWarning)
 DATA_FIlE= "Output_Data/cleaned_recipes.json"
 GA_FILE="Output_Data/recipies_with_pref.csv"
 
-BASICS= {"salt","pepper", "water"}
+BASICS= {"salt","black pepper","ground pepper", "water"}
 MAX_MISSING=2 
 MACRO_TARGETS={"calories":2000, "protein":150, "carbs_estimate":200, "fat":65}
 
@@ -198,6 +198,7 @@ def main():
         if new_recipe.strip().lower() != "y": 
             print(" Thank you for using NutriZag and we hope we have made you day happier and healthier")
             break 
+        print(" Thank you for using NutriZag and we hope we have made you day happier and healthier")
 
         
 if __name__ == "__main__":
