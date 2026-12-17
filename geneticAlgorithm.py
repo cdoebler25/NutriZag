@@ -41,7 +41,7 @@ def load_recipes(path):
 def filter_cookable(df, user_ingredients):
     pantry = sorted({i.strip().lower() for i in user_ingredients if i.strip()})
     pantry_set = set(pantry)
-    missing = df["_ings"].apply(lambda ings: len(ings - pantry))
+    missing = df["_ings"].apply(lambda ings: len(ings - pantry_set))
     matched = df["_ings"].apply(lambda ings: len(ings & pantry_set))
     df = df.assign(_missing=missing, _matched = matched, _missing_frac=missing / df["_ings"].apply(len).clip(lower=1))
     min_matched = min(MIN_MATCHED, len(pantry))
@@ -49,14 +49,14 @@ def filter_cookable(df, user_ingredients):
     return df[keep].reset_index(drop=True), pantry
 
 def usage_matrix(recipes, pantry):
-    return np.array([[p in ings for p in pantry] for ings in recipes["ings"]], dtype=bool)
+    return np.array([[p in ings for p in pantry] for ings in recipes["_ings"]], dtype=bool)
 
 def fitness_function(population, macros, ratings, missing_frac, uses, targets):
     totals = macros[population].sum(axis=1)
     macro_err = np.mean(np.abs(totals - targets) / targets, axis=1)
     macro_score = 1.0 / (1.0 +macro_err)
     rating_score = ratings[population].mean(axis=1) / RATING_MAX
-    usage_score = uses[population].any(axis=1).mean(asis=1)
+    usage_score = uses[population].any(axis=1).mean(axis=1)
     pantry_score = 1.0 - missing_frac[population].mean(axis = 1)
     return W_MACRO * macro_score + W_RATING * rating_score + W_RATING * usage_score + W_PANTRY * pantry_score
 
@@ -104,7 +104,7 @@ def run_ga(csv_path, user_ingredients, macro_targets=None, seed=42):
 
     best_history, mean_history = [], []
     for _ in range(GENERATIONS): 
-        fitness = fitness_function(population, macros, ratings, missing_frac, targets)
+        fitness = fitness_function(population, macros, ratings, missing_frac, uses, targets)
         best_history.append(np.max(fitness))
         mean_history.append(np.mean(fitness))
 
