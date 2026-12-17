@@ -14,8 +14,8 @@
 
 Major Aspects:
 - Data cleaning - SG
-- GA algorithm - CD
-- Machine learning training - ridge regression(maybe change) - EF
+- GA algorithm - EF
+- Machine learning training - ridge regression(maybe change) - CD
 - Tests
 - Main
 - 10 min presentation and demonstration
